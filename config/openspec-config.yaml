@@ -1,0 +1,17 @@
+schema: team-workflow
+
+# 可选：项目上下文（会注入到每个 artifact 的提示中）
+# context: |
+#   Tech stack: ...
+#   Conventions: ...
+
+# 可选：按 artifact 的规则
+# rules:
+#   proposal:
+#     - ...
+
+# 可选：apply / archive 操作引导
+# operations:
+#   apply:
+#     guidance:
+#       - ...

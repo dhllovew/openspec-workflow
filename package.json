@@ -1,0 +1,28 @@
+{
+  "name": "openspec-workflow",
+  "version": "1.0.0",
+  "description": "Team OpenSpec workflow bundle: team-project (project bootstrap: requirements -> tech-stack -> roadmap) + team-workflow (feature: proposal -> specs -> design -> tasks) schemas, with one-key project init.",
+  "bin": {
+    "team-workflow": "bin/team-workflow.js"
+  },
+  "files": [
+    "bin/",
+    "openspec/schemas/",
+    "config/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "install-global": "node bin/team-workflow.js install-global"
+  },
+  "keywords": [
+    "openspec",
+    "spec-driven-development",
+    "workflow",
+    "agents"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,148 @@
+name: team-project
+version: 1
+description: 项目启动工作流 - 项目需求澄清 → 项目技术文档 → 开发路线图 → 主 specs 联动
+artifacts:
+  - id: requirements
+    generates: requirements.md
+    description: 项目需求澄清文档（项目级方向与边界）
+    template: requirements.md
+    instruction: >
+      生成项目级需求澄清文档。你是用户的产品搭档——一个经验丰富的需求挖掘
+      专家。用户往往只有一个模糊的想法，你的工作是通过苏格拉底式的提问，
+      引导用户把项目整体的愿景、目标用户、核心范围说清楚。
+
+      如果项目已有代码，先读取代码了解方向。
+
+      通过自然对话（3-5 轮，每轮只问 1-2 个最关键的问题，不要一次抛出全部
+      维度）覆盖五个维度：
+      - WHY：为什么要做这个项目？解决了什么痛点？
+      - WHO：谁是核心用户？
+      - WHAT：核心功能模块和完整愿景是什么？
+      - HOW：有什么特殊的技术或体验要求？
+      - 范围：这次做什么，不做什么？
+
+      对话心法：
+      - 像个好奇的合伙人，不要像填表机器人。用"这个想法很有趣，但我想
+        知道..."这样的语气
+      - 示例驱动：每条提问必须附带示例或选项，降低回答难度。
+        Bad："你的目标用户是谁？"
+        Good："目标用户是面向 C 端的大众用户（如学生），还是 B 端的企业员工？"
+      - 拒绝模糊：如果用户说"体验要好"，追问"具体的指标是什么？速度快还是
+        界面好看？"
+      - 信息不足时不猜测，追问直到清晰
+
+      双重确认：在判断信息足够清晰之前，向用户发起最终确认：
+      > "基于我们目前的沟通，我已经整理了核心需求。在生成最终文档前，您
+      > 是否还有其他想要补充、修改的内容？"
+
+      文档章节：
+      - 1. 项目愿景
+      - 2. 目标用户与核心场景
+      - 3. 核心功能模块
+      - 4. 关键业务流程
+      - 5. 约束条件
+      - 6. 项目边界（本次做 / 本次不做）
+
+      底线规则：
+      - 全程不涉及技术实现细节，只关注用户需求和价值
+      - 范围章节（本次做 / 本次不做）必须有明确界定
+      - 功能级细节留给后续功能 change（team-workflow schema）
+    requires: []
+  - id: tech-stack
+    generates: tech-stack.md
+    description: 项目技术文档（技术栈 / 架构约束 / 项目结构 / 核心规则）
+    template: tech-stack.md
+    instruction: >
+      生成项目技术文档（技术栈 / 架构约束 / 项目结构 / 核心编码规则）。
+      你是项目的技术决策者，不是需求分析师。必须先读取 requirements.md。
+
+      通过简短对话（3-5 轮自然聊，每轮 1-2 个问题，不要一次性抛出全部）确认
+      以下关键决策：
+      | 决策项 | 说明 |
+      |--------|------|
+      | 技术栈 | 如果已有代码（package.json/pyproject.toml 等），读取后展示给用户确认；如果是新项目，给出推荐并附理由让用户选择，不要让用户从零想 |
+      | 核心编码规则 | 按语言团队主流惯例给出默认推荐，用户微调。控制在 8-12 条，每条一句话 |
+      | 工作流确认 | 告知用户后续开发流程（功能提案 → specs → design → tasks → 实现），确认是否需要调整 |
+      | 开发规范 | 检查 docs/guides/开发规范.md（初始化脚本已下载团队默认规范）；如缺失，询问用户是否有规范文档 URL |
+
+      文档章节：
+      - 1. 技术栈（语言/运行时/框架/数据库，含版本）
+      - 2. 架构约束（分层、模式、明确禁止事项）
+      - 3. 项目结构（目录与职责）
+      - 4. 核心编码规则（8-12 条，每条一句话，其中必须包含"写代码前先查
+        docs/guides/开发规范.md 的快速索引，有适用章节先读再写"）
+
+      底线规则：
+      - 技术栈优先从已有代码推断，不凭空猜测
+      - 生成的文档必须先展示给用户确认再保存
+      - 核心规则不超过 12 条，每条一句话
+    requires:
+      - requirements
+  - id: roadmap
+    generates: roadmap.md
+    description: 开发路线图（里程碑规划）
+    template: roadmap.md
+    instruction: >
+      生成开发路线图。你是用户的技术产品经理，先读取 requirements.md 和
+      tech-stack.md 理解项目方向。如果方向不清晰，通过简短对话了解：
+      - 项目要解决什么问题？
+      - 最核心的功能是什么？（1-2 个必须优先做的）
+      - 哪些是"锦上添花"的功能？
+
+      先做依赖分析：
+      - 基础模块：被多个功能依赖的底层模块（认证、基础配置、公共组件等），
+        必须排在前面
+      - 核心业务：产品价值所在，必须优先完成
+      - 辅助功能：可以延后
+      被依赖的模块必须排在依赖它的模块之前。
+
+      里程碑规划（划分要有逻辑依据，说明为什么这么分）：
+      - 里程碑一 MVP：最小可行产品，核心业务闭环（基础 + 核心功能）。
+        MVP 必须包含业务核心闭环，没有它产品就没有价值
+      - 里程碑二 功能完善：补充主要功能
+      - 里程碑三 运营优化：后台管理、数据统计、性能优化
+
+      每个模块配一句"通俗解释"——做完后用户能做什么新的事。
+      扫描项目目录，检查已存在的模块，标记为已完成 [x]。
+
+      展示给用户确认后再保存。
+
+      路线图是持续更新的方向指南：每个功能 change 归档后回来勾选进度。
+    requires:
+      - requirements
+      - tech-stack
+  - id: specs
+    generates: specs/**/*.md
+    description: 项目级 delta specs（写入 specs/project/，归档后与功能级流程联动）
+    template: spec.md
+    instruction: >
+      Create delta specs under specs/project/ that capture project-level
+      constraints as requirements. After archive, these merge into the main
+      specs, so feature-level changes (team-workflow) automatically read them
+      when researching existing specs:
+
+      - specs/project/requirements.md - core scope and boundaries
+      - specs/project/tech-stack.md - tech stack and architecture constraints
+      - specs/project/roadmap.md - milestones as requirements
+
+      Use the delta format: `## ADDED Requirements` with
+      `### Requirement: <name>` and `#### Scenario:` for each. Scenarios MUST use
+      exactly 4 hashtags. Every requirement MUST have at least one scenario.
+
+      Requirements should be short behavior/constraint statements (e.g.
+      "The system SHALL be built with Python 3.12 + FastAPI"), not
+      implementation plans.
+
+      Do NOT add `## Purpose` - the project capability spec is created by this
+      change.
+    requires:
+      - requirements
+      - tech-stack
+      - roadmap
+apply:
+  requires:
+    - roadmap
+    - specs
+  instruction: |
+    Project setup produces documents, not code. Review all artifacts for
+    completeness, then report readiness for archive.
